@@ -21,11 +21,16 @@ module.exports = {
             if (!player) return;
 
             const speed = interaction.options.getNumber('multiplier');
+            const currentPitch = player._timescalePitch ?? 1.0;
+            player._timescaleSpeed = speed;
 
-            if (typeof player.filterManager?.setSpeed === 'function') {
+            if (speed === 1.0 && currentPitch === 1.0 && typeof player.filterManager?.setTimescale === 'function') {
+                // Disable timescale DSP when back at 1.0x/1.0x for bit-perfect Opus passthrough
+                await player.filterManager.setTimescale(null).catch(() => player.filterManager.setSpeed?.(1.0));
+            } else if (typeof player.filterManager?.setSpeed === 'function') {
                 await player.filterManager.setSpeed(speed);
             } else if (typeof player.filterManager?.setTimescale === 'function') {
-                await player.filterManager.setTimescale({ speed });
+                await player.filterManager.setTimescale({ speed, pitch: currentPitch });
             }
 
             logger.cmd(`/speed ${speed}x in guild ${interaction.guildId}`);

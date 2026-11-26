@@ -523,9 +523,14 @@ class AudioPlaybackMonitor {
             return;
         }
 
-        // 4006 / 4009 / 4014 / 4015: Session invalid, timeout, voice server changed/crashed; 1000 / 1006: Socket closed
-        const reconnectableCodes = [4006, 4009, 4014, 4015, 1000, 1001, 1006];
+        // 4006 / 4009 / 4015: Session invalid, timeout, voice server changed/crashed; 1000 / 1001 / 1006: Socket closed
+        // Exclude 4014 (Discord Disconnected / Kicked from VC) so the bot never auto-rejoins when disconnected.
+        const reconnectableCodes = [4006, 4009, 4015, 1000, 1001, 1006];
         if (reconnectableCodes.includes(code) && (player.playing || this.client?.is247Enabled?.(player.guildId))) {
+            const guild = this.client?.guilds?.cache?.get(player.guildId);
+            if (!guild?.members?.me?.voice?.channelId) {
+                return;
+            }
             logger.info(`Reconnecting Discord voice for guild ${player.guildId} after voice socket closed (${code})...`);
             await this.autoHealVoiceConnection(player).catch((connErr) => {
                 logger.debug('Voice reconnection after socket closed failed:', connErr?.message || connErr);
@@ -691,8 +696,26 @@ class AudioPlaybackMonitor {
                 // Note: Node-level aggregate frame stats reflect global traffic across all bot connections
                 // and must NOT trigger mid-track player migration while the guild's stream is actively progressing.
                 if (frameStatsObj) {
-                    const hasHighNullRatio = sent > 50 && nulled > 0 && (nulled / (sent + nulled)) > 0.15;
+                    const nullRatio = (sent + nulled) > 0 ? (nulled / (sent + nulled)) : 0;
+                    const hasHighNullRatio = sent > 50 && nulled > 0 && nullRatio > 0.15;
+                    const hasSevereNullRatio = sent > 50 && nulled > 0 && nullRatio > 0.25;
                     const hasHighDeficit = sent > 50 && deficit != null && deficit > 100;
+                    const state = this.getOrCreateState(guildId);
+
+                    if (hasSevereNullRatio && player.playing && !player.paused) {
+                        state.consecutiveFrameStarvation = (state.consecutiveFrameStarvation || 0) + 1;
+                        if (state.consecutiveFrameStarvation >= 3 && this.client?.lavalinkMode === 'public' && this.client?.publicNodeProvider) {
+                            const host = node.host || node.options?.host;
+                            const port = node.port || node.options?.port;
+                            if (host && port) {
+                                this.client.publicNodeProvider.recordPlaybackStall(host, port, `severe-frame-starvation (${Math.round(nullRatio * 100)}% nulled)`);
+                            }
+                            state.consecutiveFrameStarvation = 0;
+                        }
+                    } else {
+                        state.consecutiveFrameStarvation = 0;
+                    }
+
                     if (hasHighNullRatio || hasHighDeficit) {
                         const detail = hasHighNullRatio
                             ? `High null frame ratio on node (${nulled}/${sent + nulled} frames nulled). Node buffer starvation telemetry.`

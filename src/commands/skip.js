@@ -24,7 +24,7 @@ module.exports = {
             logger.cmd(`/skip by ${userTag} in #${channelName} (Guild: ${guildName})`);
 
             const autoplayOn = client.autoplayEnabled?.get(interaction.guild.id) || false;
-            if (player.queue.tracks.length === 0 && !autoplayOn) {
+            if (player.queue.tracks.length === 0 && (player.repeatMode || 'off') === 'off' && !autoplayOn) {
                 return await safeReply(interaction, {
                     embeds: [createActionEmbed('warning', 'Queue Empty', 'There are no more tracks in the queue to skip to.')],
                     flags: MessageFlags.Ephemeral

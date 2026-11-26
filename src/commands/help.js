@@ -25,29 +25,29 @@ const CATEGORIES = {
         id: 'playback',
         label: 'Playback Controls',
         emoji: '🎵',
-        description: 'Play, search, pause, resume, skip, back, previous, join, stop, and leave voice.',
-        commands: ['play', 'search', 'pause', 'resume', 'skip', 'back', 'previous', 'join', 'stop', 'leave', 'disconnect'],
+        description: 'Play, search, pause, resume, skip, back, replay, join, stop, and leave voice.',
+        commands: ['play', 'search', 'pause', 'resume', 'skip', 'back', 'previous', 'replay', 'seek', 'join', 'stop', 'leave', 'disconnect'],
     },
     queue: {
         id: 'queue',
         label: 'Queue Management',
         emoji: '📜',
-        description: 'View, shuffle, clear, jump, remove, deduplicate, loop, and audio effects.',
-        commands: ['queue', 'shuffle', 'clear', 'clearqueue', 'jump', 'remove', 'removedupes', 'move', 'loop', 'volume', 'filter', 'bassboost', 'speed', 'pitch'],
+        description: 'View, shuffle, clear, jump, remove, deduplicate, loop, history, and audio effects.',
+        commands: ['queue', 'history', 'shuffle', 'clear', 'clearqueue', 'jump', 'remove', 'removedupes', 'move', 'loop', 'volume', 'filter', 'bassboost', 'speed', 'pitch'],
     },
     automation: {
         id: 'automation',
         label: 'Automation & Voice',
         emoji: '⚡',
-        description: 'Autoplay recommendations, 24/7 voice presence, and song grabbing.',
-        commands: ['autoplay', '247', 'grab'],
+        description: 'Autoplay recommendations, 24/7 voice presence, sleep timer, and song grabbing.',
+        commands: ['autoplay', '247', 'sleep', 'grab'],
     },
     info: {
         id: 'info',
         label: 'Information & Utility',
         emoji: 'ℹ️',
-        description: 'Bot statistics, lyrics, invite links, support, node telemetry, and help.',
-        commands: ['help', 'about', 'support', 'invite', 'nowplaying', 'lyrics', 'music-info', 'music-logs', 'nodes'],
+        description: 'Bot latency, statistics, lyrics, invite links, support, node telemetry, and help.',
+        commands: ['help', 'ping', 'about', 'support', 'invite', 'nowplaying', 'lyrics', 'music-info', 'music-logs', 'nodes'],
     },
 };
 
@@ -190,6 +190,26 @@ const COMMAND_METADATA = {
         desc: 'Inspects detailed live music playback health, Lavalink telemetry, and audio diagnostics (Authorized only).',
         example: '/music-logs public: False',
         sideEffects: 'Read-only diagnostic inspection of player progression, node stats, voice gateway, and root cause analysis.',
+    },
+    ping: {
+        syntax: '/ping',
+        desc: 'Shows bot interaction latency, Discord Gateway ping, audio node ping, memory, and uptime.',
+        example: '/ping',
+    },
+    replay: {
+        syntax: '/replay',
+        desc: 'Restarts the currently playing song from 0:00.',
+        example: '/replay',
+    },
+    sleep: {
+        syntax: '/sleep [minutes: 1-240 | 0 to cancel]',
+        desc: 'Sets a sleep timer to automatically stop playback after the chosen number of minutes.',
+        example: '/sleep minutes: 30',
+    },
+    history: {
+        syntax: '/history',
+        desc: 'Lists recently played songs from the current listening session.',
+        example: '/history',
     },
 };
 

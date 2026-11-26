@@ -545,8 +545,8 @@ function createMockTrack(title = 'Test Song', author = 'Test Artist', duration =
 
         // Idle embed in 24/7 mode
         const embed = controller.createPlayerEmbed(player, null);
-        assert.strictEqual(embed.data.author.name, 'ZYRO • IDLE');
-        assert.strictEqual(embed.data.footer.text, 'ZYRO Music • 24/7 Mode Active');
+        assert.strictEqual(embed.data.author.name, 'BADUWA • IDLE');
+        assert.strictEqual(embed.data.footer.text, 'Baduwa Music • 24/7 Mode Active');
 
         // Buttons must still be empty
         const buttons = controller.createStoppedButtons(player);

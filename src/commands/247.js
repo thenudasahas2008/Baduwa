@@ -19,7 +19,7 @@ function sanitize(msg) {
  * Executes a background, bounded voice audit to reconcile Lavalink player connection if needed.
  * Strictly non-blocking: never prevents the /247 toggle response from finalizing immediately.
  */
-function scheduleBackground247Audit(client, guildId, targetChannelId, newState, correlationId) {
+function scheduleBackground247Audit(client, guildId, targetChannelId, textChannelId, newState, correlationId) {
     setImmediate(async () => {
         const auditStart = Date.now();
         logger.info(`[247-DIAG] [247_BACKGROUND_AUDIT_STARTED] id=${correlationId} guild=${guildId} newState=${newState}`);
@@ -37,7 +37,7 @@ function scheduleBackground247Audit(client, guildId, targetChannelId, newState, 
                         auditPlayer = client.lavalink.createPlayer({
                             guildId,
                             voiceChannelId: targetChannelId,
-                            textChannelId: targetChannelId,
+                            textChannelId: textChannelId || targetChannelId,
                             selfDeaf: true,
                             selfMute: false,
                             volume: getValidVolume(process.env.DEFAULT_VOLUME, 80),
@@ -324,7 +324,7 @@ module.exports = {
             logger.info(`[247-DIAG] [247_RESPONSE_COMPLETED] id=${correlationId} guild=${guildId} status=${replyResult ? 'SUCCESS' : 'DELIVERY_FAILED'} durationMs=${getElapsedMs(respStart)}ms totalMs=${getElapsedMs(startHr)}ms`);
 
             // 7. Schedule any long-running reconciliation or audit work separately, with bounded execution
-            scheduleBackground247Audit(client, guildId, targetChannelId, newState, correlationId);
+            scheduleBackground247Audit(client, guildId, targetChannelId, textChannelId, newState, correlationId);
 
             return replyResult;
 

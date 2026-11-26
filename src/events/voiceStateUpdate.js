@@ -1,6 +1,7 @@
 const { Events, PermissionsBitField } = require('discord.js');
 const searchSessions = require('../utils/searchSessions');
 const { clearGuildLifecycleTimers } = require('../utils/playerLifecycle');
+const { clearGuild: clearFailureState } = require('../utils/playbackFailureTracker');
 const twentyFourSevenManager = require('../utils/twentyFourSevenManager');
 const logger = require('../utils/logger');
 
@@ -112,75 +113,49 @@ module.exports = {
 
         // --- 1. Handle the bot itself being disconnected or moved ---------------------------------
         if (oldState.id === botId) {
-            // Bot left voice completely
+            // Bot left voice completely (kicked, disconnected by user, or /leave)
             if (oldState.channelId && !newState.channelId) {
                 const guildId = oldState.guild.id;
 
                 clearEmptyChannelTimeout(guildId);
                 clearGuildLifecycleTimers(guildId);
+                clearFailureState(guildId);
+                client.sleepTimers?.clearGuild?.(guildId);
                 client.voiceChannelStatusManager?.clearStatus(oldState.channelId, guildId, { force: true }).catch(() => {});
 
                 const is247 = Boolean(client.is247Enabled?.(guildId));
 
-                // If 24/7 is enabled, check if the bot was deliberately disconnected by a server member / moderator
+                // Never auto-rejoin when disconnected from VC; disable 24/7 so /247 can be re-activated when added back
                 if (is247) {
-                    let isManualUserDisconnect = false;
-                    try {
-                        if (typeof oldState.guild?.fetchAuditLogs === 'function') {
-                            const auditLogs = await oldState.guild.fetchAuditLogs({
-                                limit: 1,
-                                type: 27 // AuditLogEvent.MemberDisconnect
-                            }).catch(() => null);
-                            const entry = auditLogs?.entries?.first();
-                            if (entry && entry.target?.id === botId && (Date.now() - entry.createdTimestamp < 4000)) {
-                                isManualUserDisconnect = true;
-                                logger.info(`[247-LIFECYCLE] Bot was disconnected from voice by ${entry.executor?.tag || entry.executorId || 'user'}. Disabling 24/7 mode and canceling auto-recovery.`);
-                            }
-                        }
-                    } catch (_) {}
-
-                    if (isManualUserDisconnect) {
-                        client.set247?.(guildId, false);
-                        client.guildSettings?.set247?.(guildId, false);
-                        twentyFourSevenManager.cancelRecovery(guildId, 'manual_user_disconnect');
-                        const player = client.lavalink?.getPlayer(guildId);
-                        if (player) player.destroy();
-                        client.playerController?.deletePlayer(guildId);
-                        searchSessions.cleanupGuildSessions(guildId);
-                        client.activePlayers?.delete(guildId);
-                        client.updatePresence?.();
-                        return;
-                    }
-
-                    twentyFourSevenManager.scheduleAutoRecovery(client, guildId, oldState.channelId, 'voice_disconnect');
-
-                    // Invalidate active playing state since voice connection dropped
-                    const player = client.lavalink?.getPlayer(guildId);
-                    if (player) {
-                        player.playing = false;
-                        if (player.queue) {
-                            player.queue.current = null;
-                        }
-                    }
-                    if (client.activityManager) {
-                        client.activityManager.updatePresence();
-                    } else if (client.updatePresence) {
-                        client.updatePresence();
-                    }
-                    client.playerController?.showStoppedState?.(guildId).catch(() => {});
-                    return;
+                    logger.info(`[247-LIFECYCLE] Bot left voice channel in guild ${guildId}. Disabling 24/7 mode and cleaning up without auto-rejoin.`);
+                    client.set247?.(guildId, false);
+                    client.guildSettings?.set247?.(guildId, false);
                 }
 
-                // If 24/7 is not enabled, perform standard cleanup
-                twentyFourSevenManager.cancelRecovery(guildId, 'voice_disconnect_normal');
-                const player = client.lavalink?.getPlayer(guildId);
-                if (player) player.destroy();
-                client.playerController?.deletePlayer(guildId);
+                twentyFourSevenManager.cancelRecovery(guildId, 'voice_disconnect');
+                const player = client.lavalink?.getPlayer?.(guildId);
+                if (player) {
+                    player.playing = false;
+                    if (player.queue) {
+                        player.queue.current = null;
+                    }
+                    if (typeof player.destroy === 'function') {
+                        await Promise.resolve(player.destroy('voice_disconnect', true)).catch(() => {});
+                    }
+                }
+                if (typeof client.playerController?.deletePlayer === 'function') {
+                    await Promise.resolve(client.playerController.deletePlayer(guildId)).catch(() => {});
+                }
 
                 searchSessions.cleanupGuildSessions(guildId);
-
+                client.audioPlaybackMonitor?.clearGuild?.(guildId);
+                client.playbackProgressManager?.clearGuild?.(guildId);
                 client.activePlayers?.delete(guildId);
-                client.updatePresence?.();
+                if (client.activityManager?.updatePresence) {
+                    client.activityManager.updatePresence();
+                } else {
+                    client.updatePresence?.();
+                }
                 return;
             }
 

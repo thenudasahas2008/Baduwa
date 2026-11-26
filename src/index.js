@@ -24,6 +24,7 @@ const {
     endedOnFailure,
     hasNotified,
     clearGuild: clearFailureState,
+    CONSECUTIVE_FAILURE_LIMIT,
 } = require('./utils/playbackFailureTracker');
 const { verifyNodePlugins } = require('./utils/nodePluginCheck');
 const loadCommands = require('./handlers/commandHandler');
@@ -35,6 +36,7 @@ const VoiceChannelStatusManager = require('./utils/voiceChannelStatusManager');
 const VoiceHandshakeSynchronizer = require('./utils/VoiceHandshakeSynchronizer');
 const AudioPlaybackMonitor = require('./utils/audioPlaybackMonitor');
 const PlaybackProgressManager = require('./utils/PlaybackProgressManager');
+const SleepTimerManager = require('./utils/sleepTimerManager');
 const { performanceMonitor } = require('./utils/performanceMonitor');
 const logger = require('./utils/logger');
 
@@ -213,6 +215,7 @@ function createClient() {
     client.audioPlaybackMonitor = new AudioPlaybackMonitor(client);
     client.playbackProgressManager = new PlaybackProgressManager(client);
     client.playbackProgressManager.start();
+    client.sleepTimers = new SleepTimerManager(client);
     client.twentyFourSevenManager = twentyFourSevenManager;
 
     client.is247Enabled = function (guildId) {
@@ -257,6 +260,7 @@ function startHealthcheckHeartbeat() {
 
 function cleanupGuildPlayer(client, guildId) {
     clearGuildLifecycleTimers(guildId);
+    client.sleepTimers?.clearGuild?.(guildId);
     client.playerController.deletePlayer(guildId);
     client.activePlayers.delete(guildId);
     clearFailureState(guildId);
@@ -295,7 +299,7 @@ function createAndRegisterLavalinkManager(client, initialNodes) {
                 applyVolumeAsFilter: false,
                 instaUpdateFiltersFix: false,
                 onDisconnect: {
-                    autoReconnect: true,
+                    autoReconnect: false,
                     destroyPlayer: false
                 },
                 onEmptyQueue: {
@@ -472,8 +476,8 @@ function registerLavalinkEvents(client) {
         player.destroy = async function (reason, disconnect = true) {
             const is247 = Boolean(client.is247Enabled?.(player.guildId));
 
-            // Intentional leave command or bot kicked from guild: disconnect and clean up fully
-            if (reason === "command:leave" || reason === "guildDelete") {
+            // Intentional leave, guild removal, or Discord voice disconnect: disconnect and clean up fully
+            if (reason === "command:leave" || reason === "guildDelete" || reason === "voice_disconnect") {
                 return originalDestroy(reason, true);
             }
 
@@ -720,6 +724,7 @@ function setupShutdown(client) {
 
         client.publicNodeProvider?.destroy();
         client.playbackProgressManager?.stop();
+        client.sleepTimers?.clearAll?.();
         performanceMonitor.destroy();
 
         searchSessions.destroy();

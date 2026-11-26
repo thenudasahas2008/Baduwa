@@ -20,11 +20,8 @@ module.exports = {
         const userTag = interaction.user?.tag || interaction.user?.id || 'unknown-user';
         logger.cmd(`/loop by ${userTag} in #${channelName} (Guild: ${guildName})`);
 
-        if (client.autoplayEnabled.get(interaction.guild.id)) {
-            return safeReply(interaction, {
-                content: client.languageManager.get(client.defaultLanguage, 'AUTOPLAY_BLOCKS_ACTION'),
-                flags: MessageFlags.Ephemeral,
-            });
+        if (client.autoplayEnabled?.get(interaction.guild.id)) {
+            client.autoplayEnabled.set(interaction.guild.id, false);
         }
 
         // Cycle through loop modes: off -> track -> queue -> off

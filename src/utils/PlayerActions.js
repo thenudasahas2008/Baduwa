@@ -38,11 +38,12 @@ async function stopPlayer(client, player, options = {}) {
         }
     } catch (_) {}
 
-    // 2. Set flags on player
+    // 2. Set flags on player and clear session autoplay seed
     if (typeof player.setData === 'function') {
         player.setData('internal_stopPlaying', true);
         player.setData('internal_autoplayStopPlaying', true);
         player.setData('manual_stop_generation', generation);
+        player.setData('lastPlayedTrack', null);
     }
 
     // 3. Clear scheduled timers immediately

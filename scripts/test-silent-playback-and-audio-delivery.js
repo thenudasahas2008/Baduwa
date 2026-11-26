@@ -370,7 +370,7 @@ async function runAll() {
         };
 
         const stoppedEmbed = createStoppedEmbed({ guildId: 'g-idle' }, dummyClient, 'vc-123');
-        assert.equal(stoppedEmbed.data.author.name, 'ZYRO • IDLE');
+        assert.equal(stoppedEmbed.data.author.name, 'BADUWA • IDLE');
         assert.ok(stoppedEmbed.data.description.includes('Playback stopped and queue cleared'));
         assert.ok(!stoppedEmbed.data.description.includes('by **'), 'No stale track author');
         assert.ok(!stoppedEmbed.data.description.includes('🔘'), 'No active progress bar');

@@ -178,8 +178,8 @@ function detectMusicContext(track = {}) {
         'hip hop', 'hip-hop', 'rap', 'trap', 'drill',
         'pop', 'rock', 'metal', 'punk', 'indie', 'alternative', 'grunge',
         'edm', 'house', 'techno', 'trance', 'dubstep', 'dnb', 'drum and bass', 'electronic',
-        'acoustic', 'unplugged', 'piano', 'guitar',
-        'r&b', 'soul', 'jazz', 'blues', 'reggae', 'classical', 'baila', 'calypso'
+        'acoustic', 'unplugged', 'piano', 'guitar', 'instrumental', 'ambient',
+        'r&b', 'soul', 'jazz', 'blues', 'reggae', 'classical', 'baila', 'calypso', 'devotional'
     ];
     let detectedGenre = null;
     for (const g of genres) {
@@ -189,7 +189,12 @@ function detectMusicContext(track = {}) {
         }
     }
 
-    const moods = ['chill', 'relax', 'party', 'workout', 'sleep', 'study', 'sad', 'happy', 'gym', 'vibe', 'slowed', 'reverb'];
+    const moods = [
+        'chill', 'relax', 'calm', 'party', 'club', 'hype', 'energetic',
+        'workout', 'gym', 'sleep', 'study', 'focus', 'sad', 'heartbreak',
+        'broken', 'emotional', 'romantic', 'love', 'happy', 'vibe',
+        'night', 'midnight', 'drive', 'slowed', 'reverb'
+    ];
     let detectedMood = null;
     for (const m of moods) {
         if (raw.includes(m)) {

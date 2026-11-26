@@ -71,6 +71,7 @@ module.exports = {
 
         // Clear timers
         clearGuildLifecycleTimers(guildId);
+        client.sleepTimers?.clearGuild?.(guildId);
         if (emptyChannelTimeouts.has(guildId)) {
             clearTimeout(emptyChannelTimeouts.get(guildId));
             emptyChannelTimeouts.delete(guildId);

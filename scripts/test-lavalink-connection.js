@@ -1087,10 +1087,11 @@ async function run() {
 
     console.log('\nTesting 24/7 Presence Audit & Health Check Deduplication...');
 
-    await asyncCheck('audit247Presence restores lost Discord voice connection while Lavalink is healthy', async () => {
+    await asyncCheck('audit247Presence respects voice disconnect and heals disconnected node while still in voice', async () => {
         const guildId = 'g-audit-test';
         let connectedVoice = false;
         let createdPlayer = false;
+        let migratedNode = false;
 
         const fakeVoiceChannel = {
             id: 'vc-audit-target',
@@ -1121,7 +1122,8 @@ async function run() {
             guildId,
             node: activeNode,
             options: { voiceChannelId: 'vc-audit-target' },
-            connect: async () => { connectedVoice = true; }
+            connect: async () => { connectedVoice = true; },
+            changeNode: async () => { migratedNode = true; }
         };
 
         const fakeClient = {
@@ -1144,18 +1146,19 @@ async function run() {
         connManager.getActiveNode = () => activeNode;
         connManager.isAvailable = () => true;
 
-        // Run audit
+        // Run audit when bot is NOT in VC -> must NOT force-rejoin
         await connManager.audit247Presence();
 
-        assert.equal(connectedVoice, true, 'audit247Presence must reconnect player when voice state is dropped');
-        assert.equal(createdPlayer, false, 'audit247Presence must not create duplicate players when player exists');
+        assert.equal(connectedVoice, false, 'audit247Presence must NOT force-rejoin when bot is disconnected from VC');
+        assert.equal(createdPlayer, false, 'audit247Presence must not create duplicate players');
 
-        // Now test when voice is already connected to expected channel
-        connectedVoice = false;
+        // Now test when bot IS in expected channel, and player node is disconnected -> should migrate node
         fakeGuild.members.me.voice.channelId = 'vc-audit-target';
+        mockPlayer.node = { id: 'dead-node', connected: false };
+        mockPlayer.voice = { token: 't', endpoint: 'e', sessionId: 's' };
         await connManager.audit247Presence();
 
-        assert.equal(connectedVoice, false, 'audit247Presence must not reconnect if already in expected channel');
+        assert.equal(migratedNode, true, 'audit247Presence must reattach player to healthy node while bot is still in VC');
     });
 
     check('startHealthCheck deduplicates intervals and does not create overlapping loops', () => {

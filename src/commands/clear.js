@@ -51,13 +51,6 @@ module.exports = {
                 });
             }
 
-            if (client.autoplayEnabled?.get(guildId)) {
-                return await safeReply(interaction, {
-                    embeds: [createActionEmbed('warning', 'Autoplay Active', 'Cannot clear the queue while Autoplay is actively managing tracks.')],
-                    flags: MessageFlags.Ephemeral,
-                });
-            }
-
             if (!player.queue?.tracks || player.queue.tracks.length === 0) {
                 return await safeReply(interaction, {
                     embeds: [createActionEmbed('info', 'Queue Empty', 'The queue is already empty.')],

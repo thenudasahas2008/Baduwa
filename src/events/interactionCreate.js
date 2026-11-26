@@ -222,25 +222,13 @@ async function handlePlayerInteraction(interaction, action, args = []) {
                 player.setRepeatMode('off');
             }
 
-            // If enabling autoplay while player is idle, trigger discovery immediately
-            if (newAutoplay && !player.queue.current && !player.playing && player.queue.tracks.length === 0) {
-                const { handleAutoplay } = require('../utils/autoplay');
-                const lastTrack = (typeof player.getData === 'function' ? player.getData('lastPlayedTrack') : null)
-                    || (player.queue?.previous?.length ? player.queue.previous[0] : null);
-                handleAutoplay(client, player, 'interaction', lastTrack).then((started) => {
-                    if (started) {
-                        schedulePlayerUpdate(client, interaction.guild.id, 100, { replace: true, channelId: interaction.channel.id });
-                    }
-                }).catch(() => {});
-            }
-
             schedulePlayerUpdate(client, interaction.guild.id, 50, { replace: false, channelId: interaction.channel?.id });
             await safeReply(interaction, {
                 embeds: [createActionEmbed(
                     'info',
                     newAutoplay ? 'Autoplay Enabled' : 'Autoplay Disabled',
                     newAutoplay
-                        ? 'Baduwa will automatically discover and queue related tracks when the queue ends.'
+                        ? 'Autoplay is now ON. Once you play a song and it finishes, Baduwa will automatically queue a matching track next.'
                         : 'Autoplay has been turned off.'
                 )],
                 flags: MessageFlags.Ephemeral
@@ -266,13 +254,6 @@ async function handlePlayerInteraction(interaction, action, args = []) {
             break;
         }
         case 'clear': {
-            if (client.autoplayEnabled.get(interaction.guild.id)) {
-                await safeReply(interaction, {
-                    embeds: [createActionEmbed('warning', 'Autoplay Active', 'Cannot clear the queue while Autoplay is managing tracks.')],
-                    flags: MessageFlags.Ephemeral
-                });
-                return;
-            }
             if (player.queue.tracks.length > 0) {
                 clearQueue(player);
                 await safeReply(interaction, {
@@ -558,7 +539,7 @@ async function handleModalSubmitInteraction(interaction) {
     });
 }
 
-const FAST_LOCAL_COMMANDS = new Set(['about', 'help', 'support', 'invite', 'nowplaying', '247']);
+const FAST_LOCAL_COMMANDS = new Set(['about', 'help', 'support', 'invite', 'nowplaying', '247', 'ping', 'music-info']);
 const COMMAND_TIMEOUT_MS = 20_000;
 
 module.exports = {

@@ -804,7 +804,7 @@ class LavalinkConnectionManager {
         }
 
         for (const guildId of guildIds) {
-            const settings = this.client.guildSettings?.get?.(guildId) || {};
+            const settings = this.client.guildSettings?.get?.(guildId) || this.client.guildSettings?.cache?.get?.(guildId) || {};
             const is247 = Boolean(this.client.is247Enabled?.(guildId) || settings?.twentyFourSeven);
             if (!is247) continue;
 
@@ -941,27 +941,8 @@ class LavalinkConnectionManager {
                 let player = this._getPlayer(guildId);
 
                 if (!isConnected) {
-                    const voiceChannel = guild.channels?.cache?.get(expectedChannelId)
-                        || (typeof guild.channels?.fetch === 'function' ? await guild.channels.fetch(expectedChannelId).catch(() => null) : null);
-                    if (!voiceChannel) continue;
-
-                    if (!player) {
-                        player = this.client.lavalink.createPlayer({
-                            guildId,
-                            voiceChannelId: voiceChannel.id,
-                            textChannelId: settings.textChannelId || null,
-                            node: mainNode.id,
-                            selfDeaf: true,
-                            selfMute: false,
-                        });
-                    } else {
-                        player.options.voiceChannelId = voiceChannel.id;
-                        player.voiceChannelId = voiceChannel.id;
-                        if ((!player.node || !player.node.connected) && mainNode) player.node = mainNode;
-                    }
-
-                    await player.connect();
-                    logger.info(`Health check restored 24/7 voice presence for guild ${guild.name || guildId} in #${voiceChannel.name || expectedChannelId}`);
+                    // Respect Discord voice disconnect: never force-rejoin if bot is not in voice
+                    continue;
                 } else if (player && (!player.node || !player.node.connected)) {
                     try {
                         if (player.voice?.token && player.voice?.endpoint && player.voice?.sessionId) {

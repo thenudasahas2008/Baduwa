@@ -760,6 +760,11 @@ function scoreSingleOrientation(track, targetTitleStr, targetArtistStr, features
         }
     }
 
+    // Audio fidelity preference: slightly favor YouTube Music / ISRC master streams when relevance is already solid
+    if (score > 35 && (track.info?.sourceName === 'youtubemusic' || Boolean(track.info?.isrc))) {
+        score += 6;
+    }
+
     // --- 3. VERSION / MODIFIER ALIGNMENT ---
     const userWantedSlowed = features.activeModifiers.has('slowed');
     const userWantedReverb = features.activeModifiers.has('reverb');

@@ -55,7 +55,12 @@ async function fetchLyrics(title, artist, durationSec) {
 module.exports = {
     data: new SlashCommandBuilder()
         .setName('lyrics')
-        .setDescription('Shows lyrics for the currently playing song.'),
+        .setDescription('Shows lyrics for the currently playing song or a specified song query.')
+        .addStringOption(option =>
+            option.setName('query')
+                .setDescription('Optional song name or "Artist - Title" to search lyrics for.')
+                .setRequired(false)
+                .setMaxLength(150)),
     async execute(interaction) {
         const { client } = interaction;
         const { safeReply, ensureDeferred } = require('../utils/interactionHelpers');
@@ -63,25 +68,40 @@ module.exports = {
 
         await ensureDeferred(interaction, { ephemeral: true });
 
-        const player = await requirePlayer(interaction);
-        if (!player) return;
+        const customQuery = interaction.options?.getString?.('query')?.trim() || '';
+        let title = '';
+        let artist = '';
+        let durationSec = null;
+        let footerLabel = '';
 
-        logger.cmd(`/lyrics by ${interaction.user.tag} in #${interaction.channel.name} (Guild: ${interaction.guild.name})`);
+        if (customQuery) {
+            const split = splitArtistFromTitle(cleanTitle(customQuery), '');
+            title = split.title || customQuery;
+            artist = split.artist || '';
+            footerLabel = customQuery;
+            logger.cmd(`/lyrics "${customQuery}" by ${interaction.user.tag} in #${interaction.channel?.name || 'DM'}`);
+        } else {
+            const player = await requirePlayer(interaction);
+            if (!player) return;
 
-        if (!player.playing || !player.queue.current) {
-            return safeReply(interaction, {
-                content: client.languageManager.get(lang, 'LYRICS_NO_TRACK'),
-                flags: MessageFlags.Ephemeral,
-            });
+            logger.cmd(`/lyrics by ${interaction.user.tag} in #${interaction.channel?.name || 'DM'} (Guild: ${interaction.guild?.name || 'Unknown'})`);
+
+            if (!player.playing || !player.queue.current) {
+                return safeReply(interaction, {
+                    content: client.languageManager.get(lang, 'LYRICS_NO_TRACK'),
+                    flags: MessageFlags.Ephemeral,
+                });
+            }
+
+            const track = player.queue.current;
+            const rawTitle = cleanTitle(track.info?.title || '');
+            const rawArtist = cleanArtist(track.info?.author || '');
+            const split = splitArtistFromTitle(rawTitle, rawArtist);
+            title = split.title;
+            artist = split.artist;
+            durationSec = track.info?.duration ? track.info.duration / 1000 : null;
+            footerLabel = `${track.info?.title} — ${track.info?.author}`;
         }
-
-        const track = player.queue.current;
-        const rawTitle = cleanTitle(track.info?.title || '');
-        const rawArtist = cleanArtist(track.info?.author || '');
-        const split = splitArtistFromTitle(rawTitle, rawArtist);
-        const title = split.title;
-        const artist = split.artist;
-        const durationSec = track.info?.duration ? track.info.duration / 1000 : null;
 
         try {
             const result = await fetchLyrics(title, artist, durationSec);
@@ -109,7 +129,7 @@ module.exports = {
                 .setColor(0x0099FF)
                 .setTitle(client.languageManager.get(lang, 'LYRICS_TITLE'))
                 .setDescription(lyrics)
-                .setFooter({ text: `${track.info?.title} — ${track.info?.author}` })
+                .setFooter({ text: footerLabel })
                 .setTimestamp();
 
             return safeReply(interaction, { embeds: [embed], flags: MessageFlags.Ephemeral });

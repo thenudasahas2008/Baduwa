@@ -88,20 +88,12 @@ async function run247Tests() {
         assert.equal(emptyChannelTimeouts.has(guildId), false, 'Human departure must not schedule disconnect when 24/7 is ON');
     });
 
-    // Test 3: Manual bot disconnection while 24/7 is ON triggers one controlled reconnect
-    await test('3. Manual bot disconnection while /247 is ON triggers controlled reconnect', async () => {
+    // Test 3: Disconnecting bot while 24/7 is ON cleans up, disables 24/7, and does NOT auto-rejoin
+    await test('3. Bot disconnection while /247 is ON leaves cleanly without auto-rejoin and resets 24/7 for re-activation', async () => {
         const guildId = 'g-manual-disconnect-test';
         let connectedCalled = false;
-
-        const mockChannel = {
-            id: 'vc-247',
-            name: 'Chill Lounge',
-            type: 2,
-            isVoiceBased: () => true,
-            permissionsFor: () => ({
-                has: () => true,
-            })
-        };
+        let destroyedCalled = false;
+        let is247State = true;
 
         const mockPlayer = {
             guildId,
@@ -109,14 +101,17 @@ async function run247Tests() {
             playing: false,
             options: {},
             connect: async () => { connectedCalled = true; },
+            destroy: async () => { destroyedCalled = true; },
             queue: { current: null, tracks: [] }
         };
 
         const mockClient = {
             user: { id: 'bot-1' },
-            is247Enabled: (gId) => gId === guildId,
+            is247Enabled: (gId) => gId === guildId && is247State,
+            set247: (gId, enabled) => { if (gId === guildId) is247State = Boolean(enabled); },
             guildSettings: {
-                get: () => ({ twentyFourSeven: true, voiceChannelId: 'vc-247' }),
+                get: () => ({ twentyFourSeven: is247State, voiceChannelId: is247State ? 'vc-247' : undefined }),
+                set247: (gId, enabled) => { if (gId === guildId) is247State = Boolean(enabled); },
             },
             guilds: {
                 cache: new Map([
@@ -127,8 +122,8 @@ async function run247Tests() {
                             me: { id: 'bot-1', voice: { channelId: null } }
                         },
                         channels: {
-                            cache: new Map([['vc-247', mockChannel]]),
-                            fetch: async () => mockChannel,
+                            cache: new Map(),
+                            fetch: async () => null,
                         }
                     }]
                 ])
@@ -137,9 +132,11 @@ async function run247Tests() {
                 getPlayer: () => mockPlayer,
                 createPlayer: () => mockPlayer,
             },
-            lavalinkConnectionManager: {
-                getActiveNode: () => ({ id: 'node-1', connected: true })
-            }
+            playerController: {
+                deletePlayer: async () => {},
+            },
+            activePlayers: new Set([guildId]),
+            updatePresence: () => {},
         };
 
         const oldState = {
@@ -152,16 +149,10 @@ async function run247Tests() {
         // Bot was disconnected from Discord
         await voiceStateUpdateExecute(oldState, newState, mockClient);
 
-        // Verification: auto-recovery session was scheduled
-        assert.ok(twentyFourSevenManager.isReconnecting(guildId), 'Must schedule auto-recovery session');
-
-        // Fast-forward / execute recovery
-        const session = twentyFourSevenManager.sessions.get(guildId);
-        assert.ok(session, 'Session must exist');
-        await twentyFourSevenManager.executeRecovery(mockClient, guildId, session.generation);
-
-        assert.equal(connectedCalled, true, 'Must call player.connect() during recovery');
-        assert.equal(twentyFourSevenManager.isReconnecting(guildId), false, 'Must clear recovery session after success');
+        assert.equal(twentyFourSevenManager.isReconnecting(guildId), false, 'Must NOT schedule auto-rejoin when disconnected from VC');
+        assert.equal(connectedCalled, false, 'Must NOT call player.connect() after disconnect');
+        assert.equal(destroyedCalled, true, 'Must destroy player on VC disconnect');
+        assert.equal(is247State, false, 'Must disable 24/7 so running /247 after re-adding activates it again');
     });
 
     // Test 4: Manual disconnection while 24/7 is OFF does not trigger a reconnect

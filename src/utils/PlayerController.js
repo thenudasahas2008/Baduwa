@@ -501,7 +501,7 @@ class PlayerController {
             }
 
             const currentDashboard = this.getDashboard(guildId);
-            const channel = await this.resolvePlayerChannel(guildId, options, player);
+            let channel = await this.resolvePlayerChannel(guildId, options, player);
             if (!channel) return null;
 
             let embed;
@@ -656,11 +656,11 @@ class PlayerController {
                     } else {
                         return null;
                     }
+                } else {
+                    logger.error(`[DASHBOARD-DIAG] [SEND_FAILED] Failed to send replacement dashboard for guild ${guildId}:`, err?.message || err);
+                    // 5. If sending replacement fails, keep previous dashboard and stored ID intact.
+                    return null;
                 }
-
-                logger.error(`[DASHBOARD-DIAG] [SEND_FAILED] Failed to send replacement dashboard for guild ${guildId}:`, err?.message || err);
-                // 5. If sending replacement fails, keep previous dashboard and stored ID intact.
-                return null;
             }
 
             if (!newMessage || !newMessage.id) {
@@ -750,7 +750,7 @@ class PlayerController {
             if (!player || !player.queue?.current) return null;
 
             const currentDashboard = this.getDashboard(guildId);
-            const channel = await this.resolvePlayerChannel(guildId, options, player);
+            let channel = await this.resolvePlayerChannel(guildId, options, player);
             if (!channel) return null;
 
             const embed = this.createPlayerEmbed(player, player.queue.current);

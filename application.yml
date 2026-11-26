@@ -62,6 +62,8 @@ lavalink:
       local: false
     bufferDurationMs: 1000
     frameBufferDurationMs: 5000
+    opusEncodingQuality: 10
+    resamplingQuality: HIGH
     youtubePlaylistLoadLimit: 3
     playerUpdateInterval: 2
     trackStuckThresholdMs: 12000

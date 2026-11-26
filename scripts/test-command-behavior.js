@@ -2288,14 +2288,14 @@ async function runTests() {
         guildSettings.delete(guildIdNo247);
     });
 
-    await check('voiceStateUpdate handles unintentional disconnect for 24/7 guild with auto-recovery', async () => {
+    await check('voiceStateUpdate cleanly leaves and disables 24/7 when bot is disconnected from VC', async () => {
         const guildId = 'g-voice-drop-247';
         guildSettings.set247(guildId, true, {
             voiceChannelId: 'vc-intended',
             textChannelId: 'tc-music'
         });
 
-        let stoppedStateCalled = false;
+        let deletedDashboard = false;
         let presenceUpdated = false;
         let playerDestroyed = false;
 
@@ -2311,11 +2311,12 @@ async function runTests() {
             guildSettings,
             user: { id: 'bot-id' },
             is247Enabled: (gid) => guildSettings.is247(gid),
+            set247: (gid, enabled, opts) => guildSettings.set247(gid, enabled, opts),
             lavalink: {
                 getPlayer: (gid) => gid === guildId ? fakePlayer : null
             },
             playerController: {
-                showStoppedState: async (gid) => { stoppedStateCalled = true; }
+                deletePlayer: async () => { deletedDashboard = true; }
             },
             activityManager: {
                 updatePresence: () => { presenceUpdated = true; }
@@ -2337,14 +2338,10 @@ async function runTests() {
         await voiceStateUpdate.execute(oldState, newState, mockClient);
 
         // Verify:
-        // 1. 24/7 is NOT turned off
-        assert.equal(guildSettings.is247(guildId), true, '24/7 mode must remain enabled after unintentional drop');
-        assert.equal(guildSettings.get(guildId).voiceChannelId, 'vc-intended', 'Intended voice channel ID must be preserved');
-
-        // 2. Player playing state set to false and stopped UI shown
-        assert.equal(fakePlayer.playing, false, 'Playing state must be invalidated');
-        assert.equal(fakePlayer.queue.current, null, 'Current track must be cleared');
-        assert.equal(stoppedStateCalled, true, 'Stopped state must be displayed on dashboard');
+        // 1. 24/7 is disabled so bot does not rejoin until /247 is activated again
+        assert.equal(guildSettings.is247(guildId), false, '24/7 mode must be disabled when bot is disconnected from VC');
+        assert.equal(playerDestroyed, true, 'Player must be destroyed cleanly on VC disconnect');
+        assert.equal(deletedDashboard, true, 'Dashboard must be cleaned up on VC disconnect');
         assert.equal(presenceUpdated, true, 'Bot presence must be refreshed');
 
         // Clean up

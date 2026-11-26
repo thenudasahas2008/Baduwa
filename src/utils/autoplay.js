@@ -237,9 +237,15 @@ function isSongLike(track) {
 function buildSeeds(lastPlayedTrack, history) {
     const seedIds = new Set();
     const seeds = [];
+    const primaryContext = detectMusicContext(lastPlayedTrack);
     for (const t of [lastPlayedTrack, ...history.slice().reverse()]) {
         const id = t?.info?.identifier;
         if (!id || !isYouTubeSource(t) || seedIds.has(id)) continue;
+        // Never mix a conflicting regional scene from older history into the current song's mood
+        if (t !== lastPlayedTrack && primaryContext.scene) {
+            const histContext = detectMusicContext(t);
+            if (histContext.scene && histContext.scene !== primaryContext.scene) continue;
+        }
         seedIds.add(id);
         seeds.push(t);
         if (seeds.length >= MAX_SEEDS) break;
@@ -314,6 +320,9 @@ async function fetchComplementaryCandidates(player, lastPlayedTrack) {
         }
     }
 
+    if (context.genre && context.mood) {
+        queries.push({ query: `${context.mood} ${context.genre} songs`, source: 'ytmsearch' });
+    }
     if (context.genre) {
         if (author && !isGenericArtist(author)) {
             queries.push({ query: `${author} ${context.genre}`, source: 'ytmsearch' });
@@ -326,7 +335,7 @@ async function fetchComplementaryCandidates(player, lastPlayedTrack) {
         if (author && !isGenericArtist(author)) {
             queries.push({ query: `${author} ${context.mood}`, source: 'ytmsearch' });
         } else {
-            queries.push({ query: `${context.mood} songs`, source: 'ytmsearch' });
+            queries.push({ query: `${context.mood} vibe songs`, source: 'ytmsearch' });
         }
     }
 
@@ -382,31 +391,33 @@ function calculateTrackSimilarity(candidate, seedTrack) {
 
     if (isSeedSinhala) {
         if (isCandSinhala) {
-            score += 60;
+            score += 65;
         } else {
-            score -= 50; // Strongly deprioritize non-Sinhala tracks when seed is Sinhala
+            score -= 60; // Strongly deprioritize non-Sinhala tracks when seed is Sinhala
         }
     } else if (seedContext.scene && candContext.scene) {
         if (candContext.scene === seedContext.scene) {
-            score += 50;
+            score += 55;
         } else {
-            score -= 50; // Penalize conflicting regional scenes
+            score -= 55; // Penalize conflicting regional scenes
         }
     }
 
     // 2. Genre Match (rap, lofi, edm, pop, rock, acoustic, etc.)
     if (seedContext.genre && candContext.genre) {
         if (seedContext.genre === candContext.genre) {
-            score += 35;
+            score += 45;
         } else {
-            score -= 15;
+            score -= 20;
         }
     }
 
-    // 3. Mood Match (chill, party, sad, workout, etc.)
+    // 3. Mood Match (chill, party, sad, workout, romantic, etc.)
     if (seedContext.mood && candContext.mood) {
         if (seedContext.mood === candContext.mood) {
-            score += 25;
+            score += 40;
+        } else {
+            score -= 15;
         }
     }
 
@@ -716,27 +727,15 @@ async function handleAutoplay(client, player, reason = 'unknown', seedTrack = nu
         return false;
     }
 
-    let lastTrackFallback = null;
-    if (client?.guildSettings?.getLastTrack) {
-        const saved = client.guildSettings.getLastTrack(guildId);
-        if (saved?.title) {
-            lastTrackFallback = {
-                info: {
-                    identifier: saved.identifier || 'saved-seed',
-                    title: saved.title,
-                    author: saved.author || '',
-                    uri: saved.uri || '',
-                    duration: saved.duration || 0
-                }
-            };
-        }
-    }
-
     const seed = seedTrack
         || (typeof player.getData === 'function' ? player.getData('lastPlayedTrack') : null)
         || player.queue?.previous?.[0]
-        || player.queue?.current
-        || lastTrackFallback;
+        || player.queue?.current;
+
+    if (!seed?.info) {
+        logger.debug(`[AUTOPLAY] No active session track seed for guild ${guildId}; waiting for user to play a song.`);
+        return false;
+    }
 
     // Deduplication check: prevent multiple rapid triggers for the exact same seed track
     // Only apply suppression if the player is actively playing or queue already has items.

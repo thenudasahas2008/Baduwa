@@ -258,10 +258,10 @@ function buildOverviewEmbed(client) {
             {
                 name: '📂 Command Categories',
                 value:
-                    '🎵 **Playback** — `/play`, `/search`, `/pause`, `/skip`, `/back`, `/stop`, `/leave`\n' +
-                    '📜 **Queue Management** — `/queue`, `/shuffle`, `/clear`, `/loop`, `/volume`, `/filter`\n' +
-                    '⚡ **Automation & Voice** — `/autoplay`, `/247`\n' +
-                    'ℹ️ **Information & Utility** — `/help`, `/about`, `/support`, `/invite`, `/nowplaying`, `/lyrics`',
+                    '🎵 **Playback** - `/play`, `/search`, `/pause`, `/skip`, `/back`, `/stop`, `/leave`\n' +
+                    '📜 **Queue Management** - `/queue`, `/shuffle`, `/clear`, `/loop`, `/volume`, `/filter`\n' +
+                    '⚡ **Automation & Voice** - `/autoplay`, `/247`\n' +
+                    'ℹ️ **Information & Utility** - `/help`, `/about`, `/support`, `/invite`, `/nowplaying`, `/lyrics`',
                 inline: false,
             },
         ])

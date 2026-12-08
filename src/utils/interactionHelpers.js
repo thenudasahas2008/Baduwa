@@ -381,7 +381,7 @@ const handleLavalinkError = async (interaction, error, client) => {
 
     if (error?.name === 'TimeoutError' || /aborted due to timeout/i.test(msg)) {
         title = 'Search Timed Out';
-        description = 'The music search took too long to complete. The audio server may be busy — please try again.';
+        description = 'The music search took too long to complete. The audio server may be busy - please try again.';
     }
 
     await safeReply(interaction, {

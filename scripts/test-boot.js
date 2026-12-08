@@ -29,7 +29,7 @@ async function main() {
   const context = require('../src/bot/context');
   context.setContext({ client: fakeClient, player, music, store: require('../src/bot/store'), config: require('../src/config'), commands });
 
-  console.log('boot test OK — context:', Boolean(context.tryGetContext() && context.tryGetContext().music));
+  console.log('boot test OK - context:', Boolean(context.tryGetContext() && context.tryGetContext().music));
 }
 
 main().catch((e) => {

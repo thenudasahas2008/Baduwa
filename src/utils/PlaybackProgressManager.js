@@ -6,7 +6,7 @@ const logger = require('./logger');
  * for active players across all guilds using a single shared timer.
  *
  * Requirements:
- * - Updates progress indicator approximately every 5–10 seconds.
+ * - Updates progress indicator approximately every 5-10 seconds.
  * - Always edits existing dashboard in place; never creates a replacement message.
  * - Single shared timer for all guilds to prevent duplicate timers and memory leaks.
  * - Coalesces in-flight edits and respects Discord REST rate limits.

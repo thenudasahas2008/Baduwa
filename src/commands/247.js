@@ -295,12 +295,12 @@ module.exports = {
                 ? createActionEmbed(
                     'info',
                     '24/7 Mode Enabled',
-                    '24/7 Mode Enabled — Baduwa will remain connected to the configured voice channel when playback stops, as long as the connection and channel remain available.'
+                    '24/7 Mode Enabled - Baduwa will remain connected to the configured voice channel when playback stops, as long as the connection and channel remain available.'
                 )
                 : createActionEmbed(
                     'info',
                     '24/7 Mode Disabled',
-                    '24/7 Mode Disabled — normal idle-disconnect behavior is restored.'
+                    '24/7 Mode Disabled - normal idle-disconnect behavior is restored.'
                 );
 
             logger.info(`[247-DIAG] [247_RESPONSE_ATTEMPT] id=${correlationId} guild=${guildId} path="${interaction.deferred ? 'editReply' : 'reply'}"`);

@@ -23,8 +23,8 @@ module.exports = {
             const { isMember, active } = await checkOwnerMembership(client, guild.ownerId);
             if (active) {
                 activationStatus = isMember
-                    ? '✅ **Activated** — Server owner is a verified support server member.'
-                    : '⚠️ **Activation Required** — The server owner must join the support server to unlock music playback.';
+                    ? '✅ **Activated** - Server owner is a verified support server member.'
+                    : '⚠️ **Activation Required** - The server owner must join the support server to unlock music playback.';
             }
         }
 

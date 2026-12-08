@@ -9,7 +9,7 @@
 const { PermissionsBitField, MessageFlags } = require('discord.js');
 const logger = require('./logger');
 
-// Cache allowed roles at module level — env vars don't change at runtime
+// Cache allowed roles at module level - env vars don't change at runtime
 const ALLOWED_ROLES = (process.env.ALLOWED_ROLES || '')
     .split(',')
     .map(role => role.trim())

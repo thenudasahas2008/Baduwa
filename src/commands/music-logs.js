@@ -163,7 +163,7 @@ module.exports = {
                         `• **Discord Voice Session:** \`${health.voice.hasDiscordVoiceSession ? 'Available' : 'Unavailable'}\`\n` +
                         `• **Lavalink Gateway State:** \`${health.voice.lavalinkGatewayConnected ? 'Connected' : 'Disconnected'}\`\n` +
                         `• **Discord Gateway Ping:** \`${health.voice.discordPing}\`\n` +
-                        `• **Recent Voice Socket Close:** \`${health.voice.lastSocketClose ? `Code ${health.voice.lastSocketClose.code} (${health.voice.lastSocketClose.reason}) — ${health.voice.lastSocketClose.timeAgo}` : 'None recorded'}\``,
+                        `• **Recent Voice Socket Close:** \`${health.voice.lastSocketClose ? `Code ${health.voice.lastSocketClose.code} (${health.voice.lastSocketClose.reason}) - ${health.voice.lastSocketClose.timeAgo}` : 'None recorded'}\``,
                     inline: false,
                 },
                 {
@@ -171,7 +171,7 @@ module.exports = {
                     value: health.queueAndEvents.recentEvents.length > 0
                         ? health.queueAndEvents.recentEvents.map(e => {
                             const timeStr = new Date(e.timestamp).toISOString().slice(11, 19);
-                            return `\`[${timeStr}]\` **${e.event}**${e.detail ? ` — ${e.detail}` : ''}${e.action ? ` (${e.action})` : ''}`;
+                            return `\`[${timeStr}]\` **${e.event}**${e.detail ? ` - ${e.detail}` : ''}${e.action ? ` (${e.action})` : ''}`;
                         }).join('\n')
                         : '• No recent audio events logged in this guild.',
                     inline: false,

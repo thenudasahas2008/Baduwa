@@ -9,7 +9,7 @@ for (const file of fs.readdirSync(__dirname).filter((f) => f.endsWith('.js') && 
   if (mod && mod.data && typeof mod.execute === 'function') {
     commands.set(mod.data.name, mod);
   } else {
-    console.warn(`[commands] ${file} is missing data/execute — skipped`);
+    console.warn(`[commands] ${file} is missing data/execute - skipped`);
   }
 }
 

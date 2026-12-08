@@ -231,7 +231,7 @@ async function enforceSupportGate(interaction) {
             return { allowed: true };
         }
 
-        // Owner is not in support server — block execution and display branded invitation
+        // Owner is not in support server - block execution and display branded invitation
         const embed = createGateEmbed(guild);
         const row = createGateComponents(guild.ownerId);
 

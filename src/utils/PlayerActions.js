@@ -319,7 +319,7 @@ function createPaginatedQueueResponse(client, player, page = 1) {
         const artist = truncateText(track.info?.author || 'Unknown', 22);
         const dur = formatDuration(track.info?.duration || 0);
         const req = track.requester?.username ? ` • <@${track.requester.id || ''}>` : '';
-        return `\`${displayIndex.toString().padStart(2, '0')}.\` [**${title}**](${track.info?.uri || '#'}) — ${artist} \`[${dur}]\``;
+        return `\`${displayIndex.toString().padStart(2, '0')}.\` [**${title}**](${track.info?.uri || '#'}) - ${artist} \`[${dur}]\``;
     });
 
     let description = '';
@@ -328,7 +328,7 @@ function createPaginatedQueueResponse(client, player, page = 1) {
         const curArtist = truncateText(current.info?.author || 'Unknown', 25);
         const curDur = formatDuration(current.info?.duration || 0);
         const curReq = current.requester?.username ? ` • Requested by ${current.requester.username}` : '';
-        description += `**NOW PLAYING**\n▶️ [**${curTitle}**](${current.info?.uri || '#'}) — ${curArtist} \`[${curDur}]\`${curReq}\n\n`;
+        description += `**NOW PLAYING**\n▶️ [**${curTitle}**](${current.info?.uri || '#'}) - ${curArtist} \`[${curDur}]\`${curReq}\n\n`;
     }
 
     if (pageData.tracks.length > 0) {

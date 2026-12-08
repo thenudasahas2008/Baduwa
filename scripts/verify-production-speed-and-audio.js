@@ -274,7 +274,7 @@ function createMockInteraction({
 
 async function run() {
     console.log('================================================================');
-    console.log('ZYRO FINAL PRODUCTION VERIFICATION — SPEED & AUDIO STABILITY');
+    console.log('ZYRO FINAL PRODUCTION VERIFICATION - SPEED & AUDIO STABILITY');
     console.log('================================================================\n');
 
     const client = createMockClient();
@@ -351,7 +351,7 @@ async function run() {
     }
 
     // -------------------------------------------------------------
-    // PART 2: NEGATIVE TEST — /play USER NOT IN VOICE CHANNEL
+    // PART 2: NEGATIVE TEST - /play USER NOT IN VOICE CHANNEL
     // -------------------------------------------------------------
     console.log('\n--- 2. Fast Voice Validation for User Not In Voice ---');
     {

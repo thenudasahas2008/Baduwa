@@ -95,7 +95,7 @@ class LavalinkConnectionManager {
     getReconnectDelay(attempt, isAllCooldown = false) {
         if (this.client.lavalinkMode === 'public') {
             if (isAllCooldown) {
-                // When all public nodes are in cooldown, use controlled backoff (15s–60s)
+                // When all public nodes are in cooldown, use controlled backoff (15s-60s)
                 return Math.min(15000 * Math.pow(1.3, Math.min(attempt, 5)), 60000) + (Math.random() * 2000);
             }
             // For healthy public alternatives, rotate with controlled delay (2-8s)

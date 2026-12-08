@@ -1,6 +1,6 @@
-# 🔧 Setup Guide — Token, Permissions & Invite (step by step)
+# 🔧 Setup Guide - Token, Permissions & Invite (step by step)
 
-Meka follow karanna — 5 walata bot eka server ekakaat add wela music play wenawa.
+Meka follow karanna - 5 walata bot eka server ekakaat add wela music play wenawa.
 
 Steps: (1) Application hadanna → (2) Bot token eka ganna → (3) General Information page eka fill karanna → (4) Bot eka invite karanna → (5) Run karanna.
 
@@ -16,7 +16,7 @@ Steps: (1) Application hadanna → (2) Bot token eka ganna → (3) General Infor
 
 1. App eke left menu ekaka **"Bot"** tab ekata yanna
 2. **"Reset Token"** click karala token eka **copy** karanna
-   ⚠️ Token eka kenekuta denna **nae** — eka dekala account ekak hack wenna puluwan!
+   ⚠️ Token eka kenekuta denna **nae** - eka dekala account ekak hack wenna puluwan!
 3. Project folder eke `.env` file ekaka dananna:
 
    ```
@@ -29,7 +29,7 @@ Me thama **3rd image** eke page eka (app eke **General Information** tab eke). L
 
 ### Description (bot eke About Me eka)
 
-"Your description will appear in the About Me section of your bot's profile." — eka wenuwat me text eka copy karala **paste** karanna (400 characters wita):
+"Your description will appear in the About Me section of your bot's profile." - eka wenuwat me text eka copy karala **paste** karanna (400 characters wita):
 
 > Nonstop music for your server. Zero-lag playback, instant /play suggestions and autoplay that keeps the beats coming. 24/7 mode so the party never stops, plus a web dashboard to control everything from your browser. Add me to a voice channel and let's go!
 
@@ -43,7 +43,7 @@ Portal eke tag list eken me tika **pick** karanna:
 4. `utility`
 5. `games`
 
-> (Tag list eke thiyena wena wena nam — `music` eka hambanne nam monada hari 5k thiyanna.)
+> (Tag list eke thiyena wena wena nam - `music` eka hambanne nam monada hari 5k thiyanna.)
 
 ### Application ID eka ganna
 
@@ -53,16 +53,16 @@ E page eke **APPLICATION ID** eka copy karanna → `.env` ekata danna:
 CLIENT_ID=paste-id-eka-meka
 ```
 
-(Meka invite link ekeuth use wenne — step 4 balanna.)
+(Meka invite link ekeuth use wenne - step 4 balanna.)
 
 ### Public Key
 
-Eken one **nae**. Meka HTTP webhook interactions wenuwat witharak use wenne — me bot eka websocket gateway eken weda karanawa nisa ekakuth karanna one nae.
+Eken one **nae**. Meka HTTP webhook interactions wenuwat witharak use wenne - me bot eka websocket gateway eken weda karanawa nisa ekakuth karanna one nae.
 
 ### Save Changes!
 
 Sabba fill karanna aye passe **"Save Changes"** (haraha green button eka) click karanna.
-Nathnam "Careful — you have unsaved changes!" warning eka enawa (3rd image eke penena wage) — save karana thama wena save wenne nae!
+Nathnam "Careful - you have unsaved changes!" warning eka enawa (3rd image eke penena wage) - save karana thama wena save wenne nae!
 
 ## 4) Bot eka server ekakaat invite karanna (permissions)
 
@@ -90,7 +90,7 @@ https://discord.com/oauth2/authorize?client_id=CLIENT_ID_EKA_MEKATA&permissions=
 | **Use Voice Activity** | Voice connection stable wenna |
 | **Set Voice Channel Status** | VC eke name eka yala song eka **auto pennanna** (1st image wage "about" status eka) |
 
-> **Set Voice Channel Status** eka nathnam: bot eka wedai, only VC status eka (song title eka VC eke penenna) update wenne nae — console ekata `[vcstatus]` warning ekakuth enna puluwan.
+> **Set Voice Channel Status** eka nathnam: bot eka wedai, only VC status eka (song title eka VC eke penenna) update wenne nae - console ekata `[vcstatus]` warning ekakuth enna puluwan.
 
 ### Manual path eka (URL generator):
 
@@ -108,7 +108,7 @@ npm start
 
 Console eke `logged in as ...` penenawa nam **OK**! 🎉
 
-Discord eka VC ekakata join wela `/play <song name>` gahanna — suggestions eken awilla select karanna puluwan.
+Discord eka VC ekakata join wela `/play <song name>` gahanna - suggestions eken awilla select karanna puluwan.
 
 ---
 
@@ -128,11 +128,11 @@ Spotify **links** (track/album/playlist) reliable work karanna credentials dekak
    DP_SPOTIFY_CLIENT_SECRET=client_secret_eka
    ```
 
-> **Credentials nathi wita**: plain name searches (YouTube) saha YouTube links **wedai** — Spotify links pamanak podi patabela / fail wenna puluwan.
+> **Credentials nathi wita**: plain name searches (YouTube) saha YouTube links **wedai** - Spotify links pamanak podi patabela / fail wenna puluwan.
 
 ---
 
-## 🍪 YouTube Cookie (optional — free hosts wita podi patabela)
+## 🍪 YouTube Cookie (optional - free hosts wita podi patabela)
 
 Free hosting eken YouTube streams age/bot-check karana wita:
 
@@ -144,4 +144,4 @@ Free hosting eken YouTube streams age/bot-check karana wita:
    YOUTUBE_COOKIE=VISITOR_INFO1_LIVE=xxx; YSC=xxx; ... (full header eka)
    ```
 
-Eka YouTubee request tika "real browser user" wage dedanna — podi patabela thama weda karanawa.
+Eka YouTubee request tika "real browser user" wage dedanna - podi patabela thama weda karanawa.

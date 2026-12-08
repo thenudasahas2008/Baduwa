@@ -1,7 +1,7 @@
 const logger = require('./logger');
 
 // Tripwire, not an abstraction. This list intentionally duplicates the pins in
-// application.yml — it is a checksum, and the only thing that will tell you the running
+// application.yml - it is a checksum, and the only thing that will tell you the running
 // Lavalink never picked up this release. Bump both together.
 //
 // A mismatch means one of: application.yml is bind-mounted by a stale inode (the container

@@ -53,7 +53,7 @@ async function main() {
         console.log(
           'stream resolved to NOTHING in',
           Date.now() - t1,
-          'ms — YouTube is gating this IP (datacenter/free-host IPs get this).',
+          'ms - YouTube is gating this IP (datacenter/free-host IPs get this).',
           'On your home PC it usually works; on free hosts set YOUTUBE_COOKIE (docs/SETUP.md).'
         );
       } else {

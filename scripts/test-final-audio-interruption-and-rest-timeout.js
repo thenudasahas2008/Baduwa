@@ -1,5 +1,5 @@
 /**
- * ZYRO — Final Audio Interruption & Global REST_TIMEOUT Regression Suite
+ * ZYRO - Final Audio Interruption & Global REST_TIMEOUT Regression Suite
  * Covers the 12 core acceptance verification scenarios:
  * 1. /skip and /play final replies terminate cleanly without hanging thinking state
  * 2. Interaction REST timeout and late completion handling

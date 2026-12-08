@@ -28,7 +28,7 @@ module.exports = {
                 const author = truncateText(track.info?.author || 'Unknown Artist', 22);
                 const dur = formatDuration(track.info?.duration || 0);
                 const link = track.info?.uri ? `[**${title}**](${track.info.uri})` : `**${title}**`;
-                return `\`${String(idx + 1).padStart(2, '0')}.\` ${link} — ${author} \`[${dur}]\``;
+                return `\`${String(idx + 1).padStart(2, '0')}.\` ${link} - ${author} \`[${dur}]\``;
             });
 
             const embed = new EmbedBuilder()

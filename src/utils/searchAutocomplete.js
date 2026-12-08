@@ -102,7 +102,7 @@ function formatChoiceName(prefix, title, subtitle = '', extra = '') {
 
     // Fast path: if full string fits in 100 chars, return as is
     let candidate = `${prefixPart}${cleanTitle}`;
-    if (cleanSub) candidate += ` — ${cleanSub}`;
+    if (cleanSub) candidate += ` - ${cleanSub}`;
     candidate += extraPart;
 
     if (candidate.length <= 100) {
@@ -116,7 +116,7 @@ function formatChoiceName(prefix, title, subtitle = '', extra = '') {
     let subPart = cleanSub;
 
     if (cleanSub) {
-        const separator = ' — ';
+        const separator = ' - ';
         const contentBudget = Math.max(8, budget - separator.length);
 
         // Max subtitle length: min(28, 35% of contentBudget)
@@ -473,7 +473,7 @@ async function getAutocompleteChoices(client, rawInput, user) {
                 if (uri) seenUris.add(uri);
                 if (dedupKey) seenTrackKeys.add(dedupKey);
 
-                // Formulate label: "🎵 Title — Artist (3:45)"
+                // Formulate label: "🎵 Title - Artist (3:45)"
                 const label = formatChoiceName('🎵', title, author, duration);
 
                 // Formulate value: canonical URI (preferred) or song search string

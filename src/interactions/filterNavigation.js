@@ -171,7 +171,7 @@ async function applyFilter(player, key) {
             player._activeEqPreset = null;
             return false;
 
-        // EQ presets — toggle: if same preset active, clear it; otherwise apply new one
+        // EQ presets - toggle: if same preset active, clear it; otherwise apply new one
         case 'bassboost_low':
         case 'bassboost_high':
         case 'rock':

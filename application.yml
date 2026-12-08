@@ -16,7 +16,7 @@ plugins:
       # Order is load-bearing: youtube-source walks this list until a client succeeds.
       # MUSIC is metadata-only. ANDROID_VR and WEB provide native Opus streams (format 251).
       # IOS serves AAC/m4a formats only (requires transcoding) and acts as fallback.
-      - MUSIC          # ytmsearch / music catalog — metadata only
+      - MUSIC          # ytmsearch / music catalog - metadata only
       - ANDROID_VR     # primary stream provider: credential-free native Opus (webm/opus)
       - WEB            # web stream provider with poToken (native Opus)
       - IOS            # stream fallback (AAC format, no poToken required)

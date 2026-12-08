@@ -439,7 +439,7 @@ class PublicNodeProvider {
                     compatible: false,
                     category: 'INCOMPATIBLE_API',
                     status: 404,
-                    reason: 'Endpoint /v4/info not found (HTTP 404) — node does not support Lavalink v4',
+                    reason: 'Endpoint /v4/info not found (HTTP 404) - node does not support Lavalink v4',
                 };
             }
 
@@ -448,7 +448,7 @@ class PublicNodeProvider {
                     compatible: false,
                     category: 'INCOMPATIBLE_API',
                     status: 530,
-                    reason: 'Cloudflare 530 Direct IP access not allowed — host misconfigured',
+                    reason: 'Cloudflare 530 Direct IP access not allowed - host misconfigured',
                 };
             }
 

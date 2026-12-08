@@ -99,7 +99,7 @@ async function main() {
     once: () => {},
   };
   const player2 = new Player(fakeClient2, { lagMonitor: 1000 });
-  player2.nodes.get = () => null; // idle — no queues
+  player2.nodes.get = () => null; // idle - no queues
 
   // idle queue (no tracks yet)
   const guildMap = fakeClient2.guilds.cache;
@@ -121,7 +121,7 @@ async function main() {
     node: { isPaused: () => false },
   });
   player2.events.emit(GuildQueueEvent.playerStart, { guild: { id: 'g2' }, id: 'g2' });
-  // tick is pending now; wait for the 13s tick? no — force it via the returned handle? simplest: wait briefly with fake timers
+  // tick is pending now; wait for the 13s tick? no - force it via the returned handle? simplest: wait briefly with fake timers
   await new Promise((r) => setTimeout(r, 50));
   // presence tick interval is 13s, so manually apply once via a fresh start to check the playing shape:
   const presenceCalls2 = [];

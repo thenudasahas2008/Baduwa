@@ -1,4 +1,4 @@
-// /ping — bot latency + Lavalink ping + uptime
+// /ping - bot latency + Lavalink ping + uptime
 const { SlashCommandBuilder, InteractionContextType, ApplicationIntegrationType, EmbedBuilder, MessageFlags } = require('discord.js');
 const { safeReply } = require('../utils/interactionHelpers');
 const { COLORS } = require('../utils/zyroEmbeds');

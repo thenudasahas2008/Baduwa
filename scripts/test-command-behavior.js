@@ -1020,7 +1020,7 @@ async function runTests() {
 
         const embedEmpty = createNowPlayingEmbed(emptyQueuePlayer, track, mockClient);
         const descriptionEmpty = embedEmpty.data.description;
-        assert.ok(!descriptionEmpty.includes('Queue is empty — add songs with /play'), 'Must NOT have verbose empty-queue paragraph');
+        assert.ok(!descriptionEmpty.includes('Queue is empty - add songs with /play'), 'Must NOT have verbose empty-queue paragraph');
         assert.ok(!descriptionEmpty.includes('📊 Status'), 'Must NOT have oversized Status section');
         assert.ok(descriptionEmpty.includes('🔊 `80%` • 📜 `0` in queue • Loop: `Off`'), 'Must contain clean compact meta row');
         assert.equal(embedEmpty.data.fields?.length || 0, 0, 'Must NOT show UP NEXT when queue is empty');
@@ -2348,7 +2348,7 @@ async function runTests() {
         guildSettings.delete(guildId);
     });
 
-    console.log('\nTesting Regression: Screenshot Reproduction — ZYRO Player Dashboard Replacement Flow...');
+    console.log('\nTesting Regression: Screenshot Reproduction - ZYRO Player Dashboard Replacement Flow...');
 
     await check('Screenshot Reproduction: /play immediately switches to Song B when playing Song A, updating canonical dashboard', async () => {
         const { MessageFlags } = require('discord.js');
@@ -3315,7 +3315,7 @@ async function runTests() {
         guildSettings.delete(guildId);
     });
 
-    console.log('\nTesting ZYRO Queue Popup — Interactive Song Selection & Immediate Playback...');
+    console.log('\nTesting ZYRO Queue Popup - Interactive Song Selection & Immediate Playback...');
 
     await check('Queue Popup: Ephemeral queue with select menu, click song to play immediately, queue order preserved, dashboard & voice status updated', async () => {
         const guildId = 'guild-queue-jump-test';

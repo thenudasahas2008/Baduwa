@@ -11,7 +11,7 @@ function normalizeString(str = '') {
     let s = str.toLowerCase();
     // Drop featuring/production credits and everything trailing them.
     s = s.replace(/\b(feat|ft|featuring|prod)\b\.?.*$/i, '');
-    // Drop bracketed/parenthesised noise — version tags, credits, etc.
+    // Drop bracketed/parenthesised noise - version tags, credits, etc.
     s = s.replace(/\[[^\]]*\]/g, '').replace(/\([^)]*\)/g, '');
     // Drop auto-generated channel suffixes.
     s = s.replace(/\s*-\s*topic\s*$/i, '').replace(/vevo\s*$/i, '');

@@ -98,7 +98,7 @@ async function getInitialNodes() {
         const firstNode = validateAndFormatNodeOption(rawFirstNode, 'main-node');
 
         if (firstNode) {
-            logger.warn('Using public Lavalink servers — search queries and track requests are sent to third-party servers');
+            logger.warn('Using public Lavalink servers - search queries and track requests are sent to third-party servers');
             logger.info(`Selected public node: ${firstNode.secure ? 'wss' : 'ws'}://${firstNode.host}:${firstNode.port}`);
 
             return {
@@ -110,7 +110,7 @@ async function getInitialNodes() {
     }
 
     // Public nodes are temporarily unavailable; do not crash Discord bot startup!
-    logger.warn('Public Lavalink discovery was unavailable during startup. Deferring Lavalink connection — Discord bot will start normally and connect music when discovery succeeds in the background.');
+    logger.warn('Public Lavalink discovery was unavailable during startup. Deferring Lavalink connection - Discord bot will start normally and connect music when discovery succeeds in the background.');
     return {
         mode: 'public',
         nodes: [],
@@ -387,7 +387,7 @@ function registerLavalinkEvents(client) {
         const guildId = player.guildId;
         const { consecutive, shouldNotify } = recordFailure(guildId);
 
-        logger.error(`Playback failed (${consecutive} in a row): ${track?.info?.title} — ${detail}`);
+        logger.error(`Playback failed (${consecutive} in a row): ${track?.info?.title} - ${detail}`);
         if (!shouldNotify) return;
 
         logger.error(
@@ -467,7 +467,7 @@ function registerLavalinkEvents(client) {
         // Automatically update the connected voice channel status with the active playing track
         client.voiceChannelStatusManager?.updateFromPlayer(player, track, 'playing').catch(() => {});
 
-        logger.track(`Now playing: ${track.info?.title} — ${track.info?.author}`);
+        logger.track(`Now playing: ${track.info?.title} - ${track.info?.author}`);
     });
 
     client.lavalink.on("playerCreate", (player) => {

@@ -1,4 +1,4 @@
-// Autoplay recommendation engine — diverse, balanced, and musically relevant recommendations.
+// Autoplay recommendation engine - diverse, balanced, and musically relevant recommendations.
 // Discovers candidates across different artists, genres, moods, and music scenes using YouTube's
 // native radio (RD mix) and complementary searches with multi-tier diversity and per-guild cooldowns.
 

@@ -4,7 +4,7 @@ To keep your bot playing music 24/7 even when your PC/laptop is turned off, host
 
 ---
 
-## Option 1: bot-hosting.net ⭐ (Recommended — 5-minute setup)
+## Option 1: bot-hosting.net ⭐ (Recommended - 5-minute setup)
 
 [bot-hosting.net](https://bot-hosting.net) is a free Pterodactyl-based hosting platform built specifically for Discord bots. It runs your bot 24/7 without sleeping.
 

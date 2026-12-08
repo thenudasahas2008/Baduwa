@@ -533,7 +533,7 @@ async function runTests() {
     });
 
     // -------------------------------------------------------------------------
-    // Test 12: Production Screenshot Regression — Connected bot in "General" voice
+    // Test 12: Production Screenshot Regression - Connected bot in "General" voice
     // Targets voice channel, never text channel, and requires only SET_VOICE_CHANNEL_STATUS
     // -------------------------------------------------------------------------
     await asyncCheck('12. Production Regression: Connected bot updates "General" voice status without requiring MANAGE_CHANNELS and never targets text channel', async () => {
@@ -653,7 +653,7 @@ async function runTests() {
     });
 
     // -------------------------------------------------------------------------
-    // Test 15: Native voice channel status only — zero text channel spam or embeds
+    // Test 15: Native voice channel status only - zero text channel spam or embeds
     // -------------------------------------------------------------------------
     await asyncCheck('15. Strict Native Status Only: Does not create embeds, text messages, or #general spam', async () => {
         const client = createMockClient();

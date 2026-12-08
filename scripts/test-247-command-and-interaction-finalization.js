@@ -1,5 +1,5 @@
 /**
- * ZYRO — Comprehensive Regression Test Suite: /247 Command Execution & Interaction Finalization
+ * ZYRO - Comprehensive Regression Test Suite: /247 Command Execution & Interaction Finalization
  *
  * Verifies all 13 core acceptance scenarios:
  * 1. /247 enabled returns the correct final response

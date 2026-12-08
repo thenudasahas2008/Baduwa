@@ -11,7 +11,7 @@ const {
     detectMusicContext,
 } = require('../src/utils/trackText');
 
-// Pin the target before loading autoplay — it reads AUTOPLAY_TARGET_COUNT at require time.
+// Pin the target before loading autoplay - it reads AUTOPLAY_TARGET_COUNT at require time.
 process.env.AUTOPLAY_TARGET_COUNT = '25';
 const { findAutoplayTracks, historyManager } = require('../src/utils/autoplay');
 

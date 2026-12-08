@@ -100,7 +100,7 @@ module.exports = {
             title = split.title;
             artist = split.artist;
             durationSec = track.info?.duration ? track.info.duration / 1000 : null;
-            footerLabel = `${track.info?.title} — ${track.info?.author}`;
+            footerLabel = `${track.info?.title} - ${track.info?.author}`;
         }
 
         try {

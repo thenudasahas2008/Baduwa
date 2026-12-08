@@ -5,7 +5,7 @@ const { INTENDED_BOT_USERNAME } = require('./branding');
 /**
  * VoiceChannelStatusManager
  * Handles automatic Discord Voice Channel Status updates using the official REST API:
- * PUT /channels/{channel.id}/voice-status with body { "status": "🎵 Now Playing: Title — Artist" }
+ * PUT /channels/{channel.id}/voice-status with body { "status": "🎵 Now Playing: Title - Artist" }
  */
 class VoiceChannelStatusManager {
     constructor(client) {
